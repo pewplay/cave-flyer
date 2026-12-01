@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cave Flyer</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #120e14; --accent: #ffb13b; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Cave Flyer game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Hold the mouse button, your finger or the Space bar to climb. Release to descend. Stay away from the cave walls and the boulders, and fly through crystals for bonus distance. The flight ends when you hit the rock.", "controls": [{"input": "Hold click / touch", "action": "Climb"}, {"input": "Space / ↑", "action": "Climb with the keyboard"}, {"input": "Release", "action": "Descend"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Use short taps to fly level instead of long presses.", "Look ahead: start climbing before the cave rises.", "Stay near the middle of the tunnel to have room on both sides.", "Crystals are worth it only if they are on your path."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

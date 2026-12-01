@@ -1,0 +1,64 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Cave Flyer",
+  "description": "Hold to climb and release to drop as you steer a tiny helicopter through an endless winding cave. A one-button arcade game, free in your browser.",
+  "about": "Cave Flyer is a one-button arcade game with a long history. You pilot a small red helicopter through a dark, winding cave that never ends, lit only by the lamp on its nose. The controls could not be simpler: hold the button and the helicopter climbs, let go and gravity pulls it down.\n\nThe challenge is in the rhythm. The cave twists up and down, its walls slowly close in, and the further you fly the faster you go. Boulders hang in the middle of the tunnel and must be passed above or below. Glowing blue crystals float in the dark: fly through them for a bonus of five metres each.\n\nA single touch of the rock ends the flight, and your score is the distance travelled in metres. Short, gentle taps keep the helicopter steady; long presses make it shoot up. Find the right touch and see how deep you can go.",
+  "howToPlay": "Hold the mouse button, your finger or the Space bar to climb. Release to descend. Stay away from the cave walls and the boulders, and fly through crystals for bonus distance. The flight ends when you hit the rock.",
+  "controls": [
+    {
+      "input": "Hold click / touch",
+      "action": "Climb"
+    },
+    {
+      "input": "Space / ↑",
+      "action": "Climb with the keyboard"
+    },
+    {
+      "input": "Release",
+      "action": "Descend"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Use short taps to fly level instead of long presses.",
+    "Look ahead: start climbing before the cave rises.",
+    "Stay near the middle of the tunnel to have room on both sides.",
+    "Crystals are worth it only if they are on your path."
+  ],
+  "faq": [
+    {
+      "question": "Is Cave Flyer free to play?",
+      "answer": "Yes. Cave Flyer is free and runs in your browser with no download or account."
+    },
+    {
+      "question": "Does it get harder?",
+      "answer": "Yes. The cave gets narrower and the helicopter faster as you go deeper, and boulders appear more often."
+    },
+    {
+      "question": "Can I play on a phone?",
+      "answer": "Yes. Touch and hold anywhere on the screen to climb. Landscape gives you the best view of the cave ahead."
+    }
+  ],
+  "category": "Arcade",
+  "tags": [
+    "cave flyer",
+    "helicopter",
+    "one button",
+    "arcade",
+    "endless"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
