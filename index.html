@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#120e14">
+  <meta name="theme-color" content="#6a5a62">
   <title>Cave Flyer</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -36,11 +36,33 @@
     <canvas id="game" role="img" aria-label="Endless cave. Hold the mouse, your finger or Space to climb, release to drop. Dodge the striped boulders with triangle markers and fly through diamond crystals for bonus metres."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
-    <div id="corner" class="hidden">
-      <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">Classic</div>
+      <div class="mode-sub" id="hud-mode-sub">Hold to climb · release to drop</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-main">
+        <div class="sb-num"><span id="sb-metres">0</span><span class="sb-unit"> m</span></div>
+        <div class="sb-label">Distance</div>
+      </div>
+      <div class="sb-side">
+        <div class="sb-row"><span>Score</span><b id="sb-score">0</b></div>
+        <div class="sb-row"><span>Best</span><b id="sb-best">0</b></div>
+        <div class="sb-row"><span>◆ Crystals</span><b id="sb-gems">0</b></div>
+      </div>
+    </div>
+
+    <p id="hold-hint" class="hidden">Hold anywhere to climb · release to drop</p>
+
+    <div id="corner" class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
-      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+      <button id="btn-sound" class="pp-iconbtn hidden" type="button" aria-label="Sound on" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
     </div>
@@ -51,24 +73,24 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-cave"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Cave Flyer</h1>
-            <p class="pp-start-lead">Hold to climb, let go to drop. Steer the little helicopter through an endless winding cave, slip past the striped boulders and grab diamond crystals for bonus metres.</p>
+            <p class="pp-start-lead">Hold anywhere to climb, let go to drop. Steer the little helicopter through an endless winding cave, slip past the striped boulders and grab diamond crystals for bonus metres. Distance sits big at the top; the red button top-right is fullscreen, here in the menu too.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#efe6da"/><path d="M0 0h160v14c-30 10-55-6-85 2S25 24 0 18z" fill="#a08a90"/><path d="M0 90V74c28-10 52 6 82-2s53-6 78 0v18z" fill="#a08a90"/><circle cx="72" cy="45" r="20" fill="none" stroke="#3aa8ff" stroke-width="3" stroke-dasharray="5 4"/><ellipse cx="66" cy="45" rx="15" ry="10" fill="#ff8a5a"/><ellipse cx="72" cy="42" rx="7" ry="5" fill="#bfe8ff"/><rect x="42" y="31" width="46" height="3" rx="1.5" fill="#3a3a40"/><path d="M122 34l6 11-6 11-6-11z" fill="#3aa8ff"/><rect x="8" y="8" width="58" height="16" rx="8" fill="#161622"/><text x="37" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">GENTLE</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#efe6da"/><path d="M0 0h160v14c-30 10-55-6-85 2S25 24 0 18z" fill="#a08a90"/><path d="M0 90V74c28-10 52 6 82-2s53-6 78 0v18z" fill="#a08a90"/><circle cx="72" cy="45" r="20" fill="none" stroke="#3aa8ff" stroke-width="3" stroke-dasharray="5 4"/><path d="M54 43L36 41v5l18 1z" fill="#c94a2c"/><ellipse cx="66" cy="45" rx="15" ry="10" fill="#ff8a5a"/><path d="M56 59h20M60 55l-1 4M72 55l1 4" stroke="#3a3a40" stroke-width="2.4" fill="none"/><ellipse cx="72" cy="42" rx="7" ry="5" fill="#bfe8ff"/><rect x="42" y="31" width="46" height="3" rx="1.5" fill="#3a3a40"/><path d="M122 34l6 11-6 11-6-11z" fill="#3aa8ff"/><path d="M18 14l4 8-4 8-4-8z" fill="#3aa8ff"/><path d="M34 10l3 6-3 6-3-6z" fill="#9ff6ff"/></svg>
             <h2 class="pp-mode-title">Gentle</h2>
             <p class="pp-mode-text">A wider, slower cave, fewer boulders and a lamp shield that saves you from one crash.</p>
             <button id="btn-gentle" class="pp-btn primary" type="button">Fly</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d1622"/><path d="M0 0h160v22c-30 10-55-8-85 0S25 32 0 26z" fill="#6a5a62"/><path d="M0 90V66c28-10 52 8 82 0s53-8 78-2v26z" fill="#6a5a62"/><circle cx="80" cy="45" r="24" fill="#ffd27a" opacity=".22"/><ellipse cx="62" cy="45" rx="15" ry="10" fill="#ff8a5a"/><ellipse cx="68" cy="42" rx="7" ry="5" fill="#bfe8ff"/><rect x="38" y="31" width="46" height="3" rx="1.5" fill="#e9e4d8"/><rect x="118" y="36" width="20" height="18" rx="7" fill="#7a6a70"/><path d="M128 40l5 9h-10z" fill="#ffd27a"/><path d="M102 26l5 9-5 9-5-9z" fill="#9ff6ff"/><rect x="8" y="8" width="62" height="16" rx="8" fill="#161622"/><text x="39" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CLASSIC</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d1622"/><path d="M0 0h160v22c-30 10-55-8-85 0S25 32 0 26z" fill="#6a5a62"/><path d="M0 90V66c28-10 52 8 82 0s53-8 78-2v26z" fill="#6a5a62"/><circle cx="80" cy="45" r="24" fill="#ffd27a" opacity=".22"/><path d="M50 43L32 41v5l18 1z" fill="#c94a2c"/><ellipse cx="62" cy="45" rx="15" ry="10" fill="#ff8a5a"/><path d="M52 59h20M56 55l-1 4M68 55l1 4" stroke="#e9e4d8" stroke-width="2.4" fill="none"/><ellipse cx="68" cy="42" rx="7" ry="5" fill="#bfe8ff"/><rect x="38" y="31" width="46" height="3" rx="1.5" fill="#e9e4d8"/><rect x="118" y="36" width="20" height="18" rx="7" fill="#7a6a70"/><path d="M128 40l5 9h-10z" fill="#ffd27a"/><path d="M102 26l5 9-5 9-5-9z" fill="#9ff6ff"/><path d="M18 12l4 8-4 8-4-8z" fill="#9ff6ff"/></svg>
             <h2 class="pp-mode-title">Classic</h2>
             <p class="pp-mode-text">The original cave: it narrows and speeds up the deeper you fly. One touch ends it.</p>
             <button id="btn-classic" class="pp-btn primary" type="button">Fly</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#120e14"/><path d="M0 0h160v28c-34 12-58-10-88-2S24 38 0 32z" fill="#57454e"/><path d="M0 90V60c30-12 54 10 84 2s52-10 76-4v32z" fill="#57454e"/><path d="M14 40h34M8 48h28M18 56h30" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" opacity=".7"/><ellipse cx="78" cy="46" rx="15" ry="10" fill="#ff8a5a"/><ellipse cx="84" cy="43" rx="7" ry="5" fill="#bfe8ff"/><rect x="54" y="32" width="46" height="3" rx="1.5" fill="#e9e4d8"/><rect x="122" y="38" width="18" height="16" rx="6" fill="#7a6a70"/><path d="M131 42l4 7h-8z" fill="#ffd27a"/><rect x="8" y="8" width="44" height="16" rx="8" fill="#161622"/><text x="30" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">×1.5</text></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#120e14"/><path d="M0 0h160v28c-34 12-58-10-88-2S24 38 0 32z" fill="#57454e"/><path d="M0 90V60c30-12 54 10 84 2s52-10 76-4v32z" fill="#57454e"/><path d="M14 40h34M8 48h28M18 56h30" stroke="#ffd27a" stroke-width="3" stroke-linecap="round" opacity=".7"/><path d="M66 44L48 42v5l18 1z" fill="#c94a2c"/><ellipse cx="78" cy="46" rx="15" ry="10" fill="#ff8a5a"/><path d="M68 60h20M72 56l-1 4M84 56l1 4" stroke="#e9e4d8" stroke-width="2.4" fill="none"/><ellipse cx="84" cy="43" rx="7" ry="5" fill="#bfe8ff"/><rect x="54" y="32" width="46" height="3" rx="1.5" fill="#e9e4d8"/><rect x="122" y="38" width="18" height="16" rx="6" fill="#7a6a70"/><path d="M131 42l4 7h-8z" fill="#ffd27a"/><path d="M10 16h26M16 24h20" stroke="#ffd27a" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Turbo ×1.5</h2>
             <p class="pp-mode-text">Faster from the first metre, a tighter cave and more boulders — score and a half again.</p>
             <button id="btn-turbo" class="pp-btn primary" type="button">Fly</button>

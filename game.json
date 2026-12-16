@@ -2,8 +2,8 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Cave Flyer",
   "description": "Hold to climb, release to drop: steer a tiny helicopter through an endless cave, dodge boulders, grab crystals. Free in your browser.",
-  "about": "Cave Flyer is a one-button arcade game with a long history. You pilot a small coral helicopter through a dark, winding cave that never ends, lit only by the lamp on its nose. The controls could not be simpler: hold the button and the helicopter climbs, let go and gravity pulls it down.\n\nThe challenge is in the rhythm. The cave twists up and down, its walls slowly close in, and the further you fly the faster you go. Striped boulders with a triangle marker hang in the middle of the tunnel and must be passed above or below — skim one closely for a near-miss bonus. Glowing diamond crystals float in the dark: fly through them for a bonus of five metres each.\n\nGentle mode gives you a wider, slower cave and a lamp shield that saves you from one crash. Classic is the original cave, where a single touch of the rock ends the flight. Turbo is faster and tighter from the first metre, with score and a half again. Your score is the distance travelled in metres. Short, gentle taps keep the helicopter steady; long presses make it shoot up. Find the right touch and see how deep you can go.",
-  "howToPlay": "Hold the mouse button, your finger or the Space bar to climb. Release to descend. Stay away from the cave walls and the striped boulders, skim them for a near-miss bonus, and fly through diamond crystals for bonus distance. In Gentle mode your lamp shield saves you from one crash; otherwise the flight ends when you hit the rock.",
+  "about": "Cave Flyer is a one-button arcade game with a long history. You pilot a small coral helicopter through a dark, winding cave that never ends, lit only by the lamp on its nose. The controls could not be simpler: hold the button and the helicopter climbs, let go and gravity pulls it down.\n\nThe challenge is in the rhythm. The cave twists up and down, its walls slowly close in, and the further you fly the faster you go. Striped boulders with a triangle marker hang in the middle of the tunnel and must be passed above or below — skim one closely for a near-miss bonus. Glowing diamond crystals float in the dark: fly through them for a bonus of five metres each.\n\nGentle mode gives you a wider, slower cave and a lamp shield that saves you from one crash. Classic is the original cave, where a single touch of the rock ends the flight. Turbo is faster and tighter from the first metre, with score and a half again. Your score is the distance travelled in metres. Short, gentle taps keep the helicopter steady; long presses make it shoot up. Find the right touch and see how deep you can go.\n\nThere are no steering buttons to hunt for: hold anywhere on the screen to climb and let go to drop, with the same hold on mouse and keyboard. The cave fills the screen with no bars around it: the mode sits at the top left and your distance sits big at the top centre, with score, best and crystals beside it. The red button at the top right switches fullscreen on and off from inside the game, in the menu too, so you can always get back out.",
+  "howToPlay": "Hold the mouse button, your finger or the Space bar to climb. Release to descend. Stay away from the cave walls and the striped boulders, skim them for a near-miss bonus, and fly through diamond crystals for bonus distance. In Gentle mode your lamp shield saves you from one crash; otherwise the flight ends when you hit the rock. There are no on-screen buttons: hold anywhere to climb. Your distance sits big at the top centre; tap the red button top right for fullscreen.",
   "controls": [
     {
       "input": "Hold click / touch",
@@ -19,11 +19,15 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (in fullscreen, Esc leaves fullscreen)"
     },
     {
       "input": "M",
       "action": "Mute"
+    },
+    {
+      "input": "Red button, top right",
+      "action": "Fullscreen on/off, also from the menu"
     }
   ],
   "tips": [
@@ -31,7 +35,8 @@
     "Look ahead: start climbing before the cave rises.",
     "Stay near the middle of the tunnel to have room on both sides.",
     "Crystals are worth it only if they are on your path.",
-    "Skim a boulder closely for a near-miss bonus of two metres."
+    "Skim a boulder closely for a near-miss bonus of two metres.",
+    "On a phone, tap the red button top right for fullscreen; tap it again to come back out."
   ],
   "faq": [
     {
@@ -44,7 +49,11 @@
     },
     {
       "question": "Can I play on a phone?",
-      "answer": "Yes. Touch and hold anywhere on the screen to climb. Landscape gives you the best view of the cave ahead."
+      "answer": "Yes. Touch and hold anywhere on the screen to climb — there are no buttons to steer with. Landscape gives you the best view of the cave ahead, and the red button top right switches fullscreen on and off."
+    },
+    {
+      "question": "How do I use fullscreen?",
+      "answer": "Tap the red button at the top right: it works in the menu and during the flight, and tapping it again (or pressing Esc) leaves fullscreen. On iPhone, where Safari does not offer element fullscreen, the button is hidden."
     }
   ],
   "category": "Arcade",

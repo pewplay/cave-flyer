@@ -4,6 +4,9 @@
  * an endless winding cave that narrows and speeds up, boulders in
  * the tunnel, diamond crystals worth +5 metres, score in metres.
  * Everything (art, sound) is generated in code.
+ * Rifacimento: HUD zero-barre in DOM (modalità alto-sinistra, distanza
+ * grande alto-centro, fullscreen rosso alto-destra anche in menu),
+ * colori propri roccia calda/corallo/teal/oro, niente pillole.
  * Revision: common pp-start/pp-panel shell, light/dark theme, three
  * modes (Gentle with a one-crash lamp shield / Classic original /
  * Turbo x1.5), striped boulders with a triangle marker so hazards
@@ -63,6 +66,11 @@
   var $ = function (id) { return document.getElementById(id); };
   var ui = {
     corner: $('corner'), btnPause: $('btn-pause'), btnSound: $('btn-sound'),
+    btnFs: $('btn-fullscreen'), hudMode: $('hud-mode'),
+    hudModeName: $('hud-mode-name'), hudModeSub: $('hud-mode-sub'),
+    scoreboard: $('scoreboard'), sbMetres: $('sb-metres'),
+    sbScore: $('sb-score'), sbBest: $('sb-best'), sbGems: $('sb-gems'),
+    holdHint: $('hold-hint'),
     sr: $('sr-status'), start: $('start'), record: $('record'),
     overlay: $('overlay'), ovTitle: $('ov-title'), ovName: $('ov-name'),
     ovText: $('ov-text'), ovPrimary: $('ov-primary'), ovSecondary: $('ov-secondary')
@@ -70,6 +78,27 @@
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   function isDark() { return document.documentElement.getAttribute('data-theme') === 'dark'; }
   function announce(msg) { if (ui.sr) ui.sr.textContent = msg; }
+  var hudCache = '';
+  function syncHud() {
+    var inGame = state === 'playing' || state === 'paused' || state === 'over';
+    ui.hudMode.classList.toggle('hidden', !inGame);
+    ui.scoreboard.classList.toggle('hidden', !inGame);
+    ui.btnPause.classList.toggle('hidden', !inGame);
+    ui.btnSound.classList.toggle('hidden', !inGame);
+    ui.holdHint.classList.toggle('hidden', !(state === 'playing' && metres() < 12 && !auto));
+    if (!inGame) { hudCache = ''; return; }
+    var sub = conf().mult > 1 ? 'Score ×1.5 · hold to climb'
+      : shield ? 'Lamp shield ready · hold to climb' : 'Hold to climb · release to drop';
+    var key = [mode, metres(), score(), Math.max(bests[mode], score()), gemCount, sub].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    ui.hudModeName.textContent = conf().label + (conf().mult > 1 ? ' ×1.5' : '');
+    ui.hudModeSub.textContent = sub;
+    ui.sbMetres.textContent = metres();
+    ui.sbScore.textContent = score();
+    ui.sbBest.textContent = Math.max(bests[mode], score());
+    ui.sbGems.textContent = gemCount;
+  }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
 
@@ -200,7 +229,7 @@
     state = 'playing';
     ui.start.classList.add('hidden');
     ui.overlay.classList.add('hidden');
-    ui.corner.classList.remove('hidden');
+    syncHud();
     announce(conf().label + ' flight started. Hold to climb, release to drop.' +
              (shield ? ' Lamp shield ready.' : ''));
   }
@@ -208,8 +237,8 @@
     state = 'menu'; auto = false; clearHolds();
     prep(1234567);
     ui.overlay.classList.add('hidden');
-    ui.corner.classList.add('hidden');
     ui.start.classList.remove('hidden');
+    syncHud();
     refreshRecord();
   }
   function refreshRecord() {
@@ -308,6 +337,7 @@
         if (e.code !== 'Space') e.preventDefault();
       }
     } else if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.code === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       if (state === 'playing') pause();
       else if (state === 'paused') resume();
     } else if (e.code === 'KeyM') {
@@ -480,8 +510,14 @@
     ctx.beginPath(); ctx.ellipse(-9, -6, 6, 3.4, -0.5, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-13, -4); ctx.lineTo(-22, 1 + Math.sin(time * 9) * 1.5);
     ctx.lineTo(-12, 2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#ffd166';
+    ctx.beginPath(); ctx.ellipse(-2, 6.5, 13, 3.2, 0.06, 0, TAU); ctx.fill();
     ctx.fillStyle = '#bfe8ff';
     ctx.beginPath(); ctx.ellipse(6, -2, 8, 6.5, 0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#5a4230';
+    ctx.beginPath(); ctx.arc(5, -3.5, 3.1, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#c94a2c';
+    ctx.beginPath(); ctx.arc(5, -5, 3.1, Math.PI, TAU); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.65)';
     ctx.beginPath(); ctx.ellipse(8, -5, 3, 1.6, 0.4, 0, TAU); ctx.fill();
     ctx.strokeStyle = isDark() ? '#3a3a40' : '#5a4a52'; ctx.lineWidth = 2;
@@ -542,6 +578,31 @@
       ctx.strokeStyle = pal.edge; ctx.lineWidth = 3; ctx.stroke();
       ctx.restore();
     });
+    // cristalli incastonati nella roccia (decoro, dentro le pareti) + polvere nella luce
+    for (var ci = Math.max(0, Math.floor(dist * geo.u / geo.seg) - 2); ci < cave.length; ci++) {
+      var cxp = segX(ci);
+      if (cxp > W + geo.seg) break;
+      if (hash2(ci, 7) < 0.86) continue;
+      var wc2 = wallsAt(cxp), topWall = hash2(ci, 13) > 0.5;
+      var cy3 = topWall ? wc2.top - 9 * geo.u : wc2.bot + 9 * geo.u;
+      var cs = (4 + hash2(ci, 21) * 4) * geo.u;
+      ctx.fillStyle = 'rgba(111,240,255,.15)';
+      ctx.beginPath(); ctx.arc(cxp, cy3, cs * 1.9, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#9ff6ff';
+      ctx.beginPath();
+      ctx.moveTo(cxp, cy3 - cs * 1.25); ctx.lineTo(cxp + cs * 0.62, cy3);
+      ctx.lineTo(cxp, cy3 + cs * 1.25); ctx.lineTo(cxp - cs * 0.62, cy3);
+      ctx.closePath(); ctx.fill();
+    }
+    if (!reduced) {
+      ctx.fillStyle = isDark() ? 'rgba(255,220,160,.35)' : 'rgba(120,90,60,.28)';
+      for (var dm = 0; dm < 26; dm++) {
+        var span2 = W + 80;
+        var dx2 = ((dm * 149 - dist * geo.u * 0.55) % span2 + span2) % span2 - 40;
+        var dy2 = ((dm * 97) % 100) / 100 * H + Math.sin(time * 0.7 + dm) * 5;
+        ctx.beginPath(); ctx.arc(dx2, dy2, 1.4 + (dm % 3) * 0.7, 0, TAU); ctx.fill();
+      }
+    }
     // boulders: striped, with a triangle marker (shape, not just colour)
     rocks.forEach(function (rk) {
       var x = segX(rk.i), w = wallsAt(x);
@@ -562,6 +623,14 @@
       ctx.beginPath();
       if (ctx.roundRect) ctx.roundRect(x, cy - hh / 2, geo.seg, hh, geo.seg * 0.35);
       else ctx.rect(x, cy - hh / 2, geo.seg, hh);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(40,26,32,.5)'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(x + geo.seg * 0.3, cy - hh * 0.42);
+      ctx.lineTo(x + geo.seg * 0.45, cy - hh * 0.12);
+      ctx.lineTo(x + geo.seg * 0.34, cy + hh * 0.2);
+      ctx.moveTo(x + geo.seg * 0.45, cy - hh * 0.12);
+      ctx.lineTo(x + geo.seg * 0.68, cy - hh * 0.3);
       ctx.stroke();
       var ms = Math.min(9 * geo.u, hh * 0.3);
       ctx.fillStyle = '#ffd27a';
@@ -638,36 +707,20 @@
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
     ctx.restore();
 
-    // HUD
+    // HUD in DOM (syncHud); sul canvas resta solo il banner dei 100 m
+    syncHud();
     if (state === 'playing' || state === 'paused' || state === 'over') {
-      ctx.textAlign = 'left';
-      ctx.font = '900 26px system-ui, sans-serif';
-      ctx.fillStyle = pal.hud;
-      ctx.shadowColor = isDark() ? 'rgba(0,0,0,.6)' : 'rgba(255,255,255,.6)';
-      ctx.shadowBlur = 6;
-      ctx.fillText(metres() + ' m', 14, 32);
-      ctx.font = '650 12.5px system-ui, sans-serif';
-      ctx.fillStyle = pal.hudDim;
-      var line = conf().label + ' · best ' + Math.max(bests[mode], score());
-      if (conf().mult > 1) line += ' · score ' + score();
-      if (gemCount) line += ' · ◆ ' + gemCount;
-      if (shield) line += ' · shield ◎';
-      ctx.fillText(line, 14, 52);
-      ctx.shadowBlur = 0;
       if (banner) {
         var a = banner.t < 0.2 ? banner.t / 0.2 : Math.max(0, 1 - (banner.t - 1.1) / 0.5);
         ctx.globalAlpha = clamp(a, 0, 1);
         ctx.textAlign = 'center';
         ctx.font = '900 ' + Math.round(34 * geo.u + 10) + 'px system-ui, sans-serif';
-        ctx.fillStyle = '#ffd27a';
-        ctx.fillText(banner.text, W / 2, H * 0.24);
+        ctx.fillStyle = '#e8a33d';
+        ctx.shadowColor = isDark() ? 'rgba(0,0,0,.65)' : 'rgba(255,248,234,.8)';
+        ctx.shadowBlur = 8;
+        ctx.fillText(banner.text, W / 2, H * 0.34);
+        ctx.shadowBlur = 0;
         ctx.globalAlpha = 1;
-      }
-      if (state === 'playing' && metres() < 12 && !auto) {
-        ctx.textAlign = 'center';
-        ctx.font = '700 15px system-ui, sans-serif';
-        ctx.fillStyle = pal.hudDim;
-        ctx.fillText('Hold to climb · release to drop', W / 2, H - 26);
       }
     }
   }
@@ -712,6 +765,32 @@
     e.currentTarget.blur();
   });
 
+  /* fullscreen: pulsante rosso dentro il gioco, anche in menu.
+     Safari iPhone non ha il fullscreen degli elementi: pulsante nascosto.
+     Se la richiesta viene rifiutata (iframe senza allowfullscreen) si nasconde. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { ui.btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) ui.btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  ui.btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { ui.btnFs.classList.add('hidden'); });
+    } catch (err) { ui.btnFs.classList.add('hidden'); }
+  });
+
   /* Screenshot/test hook: arrange(n) puts a flight on screen with the
      autopilot flying (as the original demo did), state() reads it. */
   function arrange(n) {
@@ -753,5 +832,6 @@
   prep(1234567);
   refreshRecord();
   syncSoundBtn();
+  syncHud();
   requestAnimationFrame(frame);
 })();
